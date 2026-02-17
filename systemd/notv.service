@@ -1,0 +1,40 @@
+[Unit]
+Description=NOTV - Notification Terminal for Divoom
+Documentation=https://github.com/iamniketas/notv
+After=bluetooth.service network.target
+Wants=bluetooth.service
+
+[Service]
+Type=simple
+User=notv
+Group=notv
+WorkingDirectory=/opt/notv
+
+# Виртуальное окружение
+Environment="PATH=/opt/notv/venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONPATH=/opt/notv"
+Environment="NOTV_CONFIG=/etc/notv/config.yaml"
+
+# Запуск приложения
+ExecStart=/opt/notv/venv/bin/python -m src.main
+ExecReload=/bin/kill -HUP $MAINPID
+
+# Graceful shutdown
+TimeoutStopSec=30
+KillSignal=SIGTERM
+
+# Рестарт при падении
+Restart=always
+RestartSec=5
+
+# Лимиты
+LimitNOFILE=65535
+
+# Безопасность
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/notv /var/log/notv
+
+[Install]
+WantedBy=multi-user.target
